@@ -759,7 +759,7 @@ export function checkoutPage(ctx) {
 }
 
 // The sample order opened from the admin's test email: same page, a notice on top, and no Purchase for the ad pixels.
-export const SAMPLE_ORDER = { number: 'TEST-0000', token: 'test', status: 'new', name: 'Client test', city: 'Casablanca', shipping: 20, total: 220 };
+export const SAMPLE_ORDER = { number: 'TEST-0000', token: 'test', status: 'new', name: 'Client test', city: 'Casablanca', shipping: 0, total: 200 };
 export const SAMPLE_ITEMS = [{ product_id: 0, name: 'Produit test', option: '', price: 200, qty: 1 }];
 
 export function orderPage(ctx, order, items, sample = false) {
