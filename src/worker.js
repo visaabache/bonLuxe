@@ -3,7 +3,7 @@
 
 import { T } from './i18n.js';
 import { LANGS, HREFLANG, findLandingProduct, DEFAULT_LANG, matchCity, storeLeft, json, esc, getSettings, quote, normalizePhone, orderNumber, randomToken, productName, productDesc, productImages, adsenseId, turnstileKey, botCheck, visitorId, recentHits, addHit, sameOrigin, parseJSON, lineText, splitLine } from './lib.js';
-import { small, homePage, listingPage, productPage, cartPage, checkoutPage, orderPage, notFoundPage, creditsPage, legalPage, aboutPage, blogIndexPage, blogPostPage, catName } from './render.js';
+import { small, homePage, listingPage, productPage, cartPage, checkoutPage, orderPage, SAMPLE_ORDER, SAMPLE_ITEMS, notFoundPage, creditsPage, legalPage, aboutPage, blogIndexPage, blogPostPage, catName } from './render.js';
 
 const ORDER_BY = { price_asc: 'price ASC, id DESC', price_desc: 'price DESC, id DESC' };
 import { handleAdmin, CHUNK as VIDEO_CHUNK } from './admin.js';
@@ -211,6 +211,9 @@ async function storefront(request, env, url, lang, rest, exec) {
     res = html(cartPage(ctx));
   } else if (rest === '/checkout') {
     res = html(checkoutPage(ctx));
+  } else if (rest === `/order/${SAMPLE_ORDER.number}` && url.searchParams.get('t') === SAMPLE_ORDER.token) {
+    // Opened from the admin's test email when the store has no order yet.
+    res = html(orderPage(ctx, SAMPLE_ORDER, SAMPLE_ITEMS, true));
   } else if (rest.startsWith('/order/')) {
     const order = await db.prepare('SELECT * FROM orders WHERE number = ? AND token = ?').bind(rest.slice(7), url.searchParams.get('t') || '').first();
     if (!order) return html(notFoundPage(ctx), 404);

@@ -227,7 +227,7 @@ ${preload ? `<link rel="preload" as="image" href="${esc(preload)}" fetchpriority
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fonts}&display=swap">
-<link rel="stylesheet" href="/assets/style.css?v=33">
+<link rel="stylesheet" href="/assets/style.css?v=34">
 <script src="/assets/js-on.js"></script>
 ${pixels ? `<script type="application/json" id="pixels">${JSON.stringify({ ...px, page: track }).replace(/</g, '\\u003c')}</script>
 <script src="/assets/pixels.js?v=1" defer></script>` : ''}
@@ -758,7 +758,11 @@ export function checkoutPage(ctx) {
   return layout(ctx, { title: t.checkout, path: '/checkout', body, noindex: true, page: 'checkout' });
 }
 
-export function orderPage(ctx, order, items) {
+// The sample order opened from the admin's test email: same page, a notice on top, and no Purchase for the ad pixels.
+export const SAMPLE_ORDER = { number: 'TEST-0000', token: 'test', status: 'new', name: 'Client test', city: 'Casablanca', shipping: 20, total: 220 };
+export const SAMPLE_ITEMS = [{ product_id: 0, name: 'Produit test', option: '', price: 200, qty: 1 }];
+
+export function orderPage(ctx, order, items, sample = false) {
   const { lang, settings } = ctx;
   const t = T[lang];
   const wa = waLink(settings.whatsapp, `${t.orderNumber}: ${order.number}`);
@@ -769,6 +773,7 @@ export function orderPage(ctx, order, items) {
       ? `<ol class="timeline">${flow.map((s, i) => `<li class="${i <= at ? 'done' : ''}"><span>${i <= at ? icon('check', 14) : ''}</span>${esc(t.status[s])}</li>`).join('')}</ol>`
       : `<p class="center"><strong>${esc(t.status[order.status] || order.status)}</strong></p>`;
   const body = `<section class="wrap section narrow">
+  ${sample ? `<p class="sample-note" role="note">${esc(t.sampleOrder)}</p>` : ''}
   ${stepsBar(lang, 2)}
   <div class="thanks">
     <div class="check-burst" aria-hidden="true">${star('burst-star')}<span>${icon('check', 40)}</span></div>
@@ -790,7 +795,7 @@ export function orderPage(ctx, order, items) {
   </div>
   <p class="center actions"><a class="btn btn-outline" href="/${lang}/shop">${esc(t.continueShopping)}</a>${wa ? ` <a class="btn btn-wa" href="${esc(wa)}" rel="noopener">${waIcon(20)} ${esc(t.whatsappUs)}</a>` : ''}</p>
 </section>`;
-  return layout(ctx, { title: t.thanks, path: '/', body, noindex: true, page: 'order', track: { event: 'Purchase', id: order.number, value: order.total, items: items.map((i) => ({ id: i.product_id, name: i.name, price: i.price, qty: i.qty })) } });
+  return layout(ctx, { title: t.thanks, path: '/', body, noindex: true, page: 'order', track: sample ? null : { event: 'Purchase', id: order.number, value: order.total, items: items.map((i) => ({ id: i.product_id, name: i.name, price: i.price, qty: i.qty })) } });
 }
 
 export function creditsPage(ctx) {

@@ -240,15 +240,24 @@ export async function handleAdmin(request, env, url, ctx) {
     });
   }
 
-  // Sends a sample order confirmation to the notification address, to check the email setup.
+  // Sends an order confirmation to the notification address, to check the email setup. It uses the latest real
+  // order, so "Suivre ma commande" opens that exact order; with no order yet, a sample whose button opens a sample page.
   if (path === '/test-email' && method === 'POST') {
     const settings = await getSettings(db);
     const cfg = emailConfig(env, settings);
     if (!env.BREVO_API_KEY) return json({ error: 'no_email_key' }, 400);
     if (!validEmail(cfg.from)) return json({ error: 'no_email_from' }, 400);
     if (!validEmail(cfg.notify)) return json({ error: 'no_notify_email' }, 400);
-    const order = { id: 0, number: 'TEST-0000', token: 'test', lang: 'fr', name: 'Client test', phone: '212600000000', email: cfg.notify, city: 'Casablanca', address: 'Adresse test', note: '', shipping: 20, total: 220 };
-    const m = confirmationEmail({ order, items: [{ name: 'Produit test', option: '', price: 200, qty: 1 }], origin: url.origin, cfg, settings });
+    const latest = await db.prepare('SELECT * FROM orders ORDER BY id DESC LIMIT 1').first();
+    const lines = latest ? (await db.prepare('SELECT * FROM order_items WHERE order_id = ?').bind(latest.id).all()).results : [];
+    const real = Boolean(latest && lines.length);
+    const order = real
+      ? { ...latest, lang: ['ar', 'fr', 'en'].includes(latest.lang) ? latest.lang : 'fr' }
+      : { id: 0, number: 'TEST-0000', token: 'test', lang: 'fr', name: 'Client test', phone: '212600000000', email: cfg.notify, city: 'Casablanca', address: 'Adresse test', note: '', shipping: 20, total: 220 };
+    const items = real ? lines : [{ name: 'Produit test', option: '', price: 200, qty: 1 }];
+    // Links point to the store's public address (SITE_URL), not the address the admin happens to be opened on.
+    const origin = /^https:\/\/[a-z0-9.-]+$/i.test(String(env.SITE_URL || '')) ? env.SITE_URL : url.origin;
+    const m = confirmationEmail({ order, items, origin, cfg, settings });
     try {
       await sendEmail(env, cfg, { to: cfg.notify, ...m, subject: `[Test] ${m.subject}` });
     } catch (err) {
