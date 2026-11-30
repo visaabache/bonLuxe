@@ -1,5 +1,7 @@
 # BonLuxe (بون لوكس): online store for Morocco (bonluxe.store)
 
+Live at **https://bonluxe.store** · admin at https://bonluxe.store/admin/
+
 A fast, mobile-first general store (electronics, fashion, beauty, home) for Moroccan customers:
 
 - **Arabic (right to left), French and English**, with the URLs `/ar/`, `/fr/` and `/en/`. Visitors land in their browser's language, and the store remembers the one they pick.
