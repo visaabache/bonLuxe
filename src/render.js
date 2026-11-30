@@ -38,12 +38,12 @@ function organizationLd(ctx) {
 }
 const BRAND_OG = '/assets/brand/og-image-v2.jpg';
 
-// The BonLuxe logo (italic signature with a gold swash). Signature alone in the header, B monogram above it in the footer.
+// The BonLuxe logo (feather B + BONLUXE in Roman capitals, gold). Side by side in the header, stacked with PRESTIGE & BEAUTY in the footer.
 // The link around it carries the store name for screen readers.
 function brandLogo(stacked = false) {
   return stacked
-    ? '<img class="logo-img logo-stacked" src="/assets/brand/logo-stacked-gold.png?v=2" alt="" width="250" height="224">'
-    : '<img class="logo-img" src="/assets/brand/logo-horizontal-gold.png?v=2" alt="" width="266" height="99">';
+    ? '<img class="logo-img logo-stacked" src="/assets/brand/logo-stacked-gold.png?v=3" alt="" width="329" height="282">'
+    : '<img class="logo-img" src="/assets/brand/logo-horizontal-gold.png?v=3" alt="" width="341" height="97">';
 }
 
 // Line icons (24×24, stroke = currentColor).
@@ -198,8 +198,8 @@ export function layout(ctx, { title, seoTitle = '', description = '', path, body
   const ogImage = og.startsWith('http') ? og : `${origin}${og}`;
   const fonts =
     lang === 'ar'
-      ? 'family=Amiri:wght@400;700&family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700'
-      : 'family=Bodoni+Moda:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600';
+      ? 'family=Amiri:wght@400;700&family=Cinzel:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700'
+      : 'family=Cinzel:wght@400;500;600&family=Montserrat:wght@300;400;500;600';
   // strip: a landing page's own messages for the scrolling bar at the top, instead of the store announcement.
   const tickerItems = strip || [announcement, t.cod, t.delivery, t.confirm].filter(Boolean);
   const ticker = tickerItems.map((s) => `<span>${star('tick-star')}${esc(s)}</span>`).join('');
@@ -219,15 +219,15 @@ ${verify ? `<meta name="google-site-verification" content="${esc(verify)}">` : '
 <meta property="og:site_name" content="${esc(store)}">
 <meta property="og:image" content="${esc(ogImage)}">${og === BRAND_OG ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : ''}<meta property="og:image:alt" content="${esc(title || store)}"><meta name="twitter:card" content="summary_large_image">
 ${preload ? `<link rel="preload" as="image" href="${esc(preload)}" fetchpriority="high">` : ''}
-<meta name="theme-color" content="#f6f3ec">
+<meta name="theme-color" content="#faf9f6">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/assets/favicon.png?v=7" type="image/png">
+<link rel="icon" href="/assets/favicon.png?v=8" type="image/png">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fonts}&display=swap">
-<link rel="stylesheet" href="/assets/style.css?v=32">
+<link rel="stylesheet" href="/assets/style.css?v=33">
 <script src="/assets/js-on.js"></script>
 ${pixels ? `<script type="application/json" id="pixels">${JSON.stringify({ ...px, page: track }).replace(/</g, '\\u003c')}</script>
 <script src="/assets/pixels.js?v=1" defer></script>` : ''}
