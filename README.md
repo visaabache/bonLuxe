@@ -50,7 +50,7 @@ In the admin, go to **Réglages** and set the store name, your WhatsApp number, 
 
 **Photo uploads:** in the product form, pick photos from your phone, tablet or computer, take one with the camera, or drag them in. Each photo is shrunk in the browser (longest side 1600 px) and stored in D1, so no extra service or payment card is needed; D1's free 5 GB holds thousands of photos. If you turn on R2 later (see the comment in `wrangler.jsonc`), new uploads go there instead and the old ones keep working.
 
-**Domain:** set `SITE_URL` to `https://bonluxe.store` in `wrangler.jsonc` and uncomment `routes` once the domain is added to the same Cloudflare account, with its nameservers pointed to Cloudflare at the registrar. Until then the store answers on its workers.dev address.
+**Domain:** bonluxe.store (registered at Namecheap, nameservers pointed to Cloudflare) is set in `wrangler.jsonc` (`routes` and `SITE_URL`). `www.bonluxe.store` and the workers.dev address redirect to it.
 
 **Automatic deploys:** the Worker is connected to this GitHub repository (Cloudflare dashboard → Workers & Pages → bonluxe → Settings → Builds), so every push to `main` deploys by itself, no computer needed. The deploy command applies new database migrations first: `npx wrangler d1 migrations apply bonluxe --remote && npx wrangler deploy`. Build logs are under the Worker's Deployments tab.
 

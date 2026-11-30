@@ -20,14 +20,12 @@
   ],
   // The store's public address. www.bonluxe.store and the workers.dev address redirect here, and it is used
   // for canonical links, the sitemap and Google's structured data.
-  // Leave it empty until the domain is connected: the store then answers on its workers.dev address.
-  // Once bonluxe.store is on this Cloudflare account (nameservers pointed to Cloudflare at the registrar),
-  // set "SITE_URL": "https://bonluxe.store" and uncomment the routes below.
-  "vars": { "SITE_URL": "" },
-  // "routes": [
-  //   { "pattern": "bonluxe.store", "custom_domain": true },
-  //   { "pattern": "www.bonluxe.store", "custom_domain": true }
-  // ],
+  "vars": { "SITE_URL": "https://bonluxe.store" },
+  // bonluxe.store is on this Cloudflare account (nameservers at Namecheap point to Cloudflare).
+  "routes": [
+    { "pattern": "bonluxe.store", "custom_domain": true },
+    { "pattern": "www.bonluxe.store", "custom_domain": true }
+  ],
   // Still reachable at https://bonluxe.<your-subdomain>.workers.dev (it redirects to SITE_URL).
   "workers_dev": true,
   // Photo uploads from the admin need R2, which Cloudflare only turns on once a payment card is on the account
