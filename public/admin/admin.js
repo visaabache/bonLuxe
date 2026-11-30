@@ -29,6 +29,8 @@
       signIn: 'دخول',
       errors: {
         wrong_password: 'كلمة السر غير صحيحة.',
+        password_short: 'كلمة السر الجديدة قصيرة: 10 أحرف على الأقل.',
+        password_same: 'كلمة السر الجديدة هي نفس القديمة.',
         locked: 'محاولات كثيرة خاطئة. تم إيقاف الدخول من هذا الجهاز مؤقتًا، حاول لاحقًا.',
         bad_origin: 'طلب مرفوض.',
         slug_taken: 'هذا الرابط (slug) مستعمل من قبل.',
@@ -179,7 +181,7 @@
       countdownOn: 'إظهار العداد التنازلي "ينتهي العرض خلال…" (24 ساعة)',
       offerLeftAll: 'عدد القطع المتبقية فالعرض (لكل المنتجات)', offerLeftAllHint: 'مثال: 7. اتركه فارغًا لإخفاء الجملة. يمكن تغييره لكل منتج في صفحة المنتج.',
       currencyHint: 'الزبون يدفع دائمًا بالدرهم عند الاستلام: الأثمنة المحوّلة للتوضيح فقط، وتُحدَّث أسعار الصرف كل 12 ساعة. الطلبات والإدارة تبقى بالدرهم.',
-      weakPassword: 'كلمة سر الإدارة قصيرة. استعمل 12 حرفًا على الأقل (npx wrangler secret put ADMIN_PASSWORD).',
+      weakPassword: 'كلمة سر الإدارة قصيرة. غيّرها في الإعدادات ← كلمة سر الإدارة.',
       social: 'مواقع التواصل',
       socialHint: 'الصق رابط الصفحة أو اسم الحساب فقط (مثلا @bonluxe). تظهر الأيقونات أسفل المتجر.',
       pixels: 'بيكسل الإعلانات',
@@ -214,6 +216,11 @@
       homePage: 'الصفحة الرئيسية', homeHint: 'اتركه فارغًا للاحتفاظ بالنص الافتراضي.',
       heroTitle: 'العنوان', heroText: 'النص',
       saveSettings: 'حفظ الإعدادات', settingsSaved: 'تم حفظ الإعدادات',
+      pwTitle: 'كلمة سر الإدارة', pwHint: 'غيّر كلمة السر التي تدخل بها إلى لوحة الإدارة. تُحفظ مشفرة، ويتم تسجيل الخروج من الأجهزة الأخرى.',
+      pwCurrent: 'كلمة السر الحالية', pwNew: 'كلمة السر الجديدة (10 أحرف على الأقل)', pwConfirm: 'أعد كتابة كلمة السر الجديدة',
+      pwSave: 'تغيير كلمة السر', pwSaved: 'تم تغيير كلمة السر. استعملها في المرة القادمة.', pwMismatch: 'كلمتا السر الجديدتان غير متطابقتين.',
+      pwShow: 'إظهار', pwForgot: 'نسيت كلمة السر؟ في Cloudflare: Workers ← bonluxe ← Settings ← Variables and Secrets، غيّر ADMIN_PASSWORD، وستعمل كلمة السر تلك من جديد.',
+      pwCustom: '✓ كلمة سر خاصة مفعّلة.',
       testSent: (to) => `أُرسلت الرسالة التجريبية إلى ${to}`,
       fr: 'الفرنسية', ar: 'العربية', en: 'الإنجليزية',
     },
@@ -241,6 +248,8 @@
       signIn: 'Se connecter',
       errors: {
         wrong_password: 'Mot de passe incorrect.',
+        password_short: 'Le nouveau mot de passe est trop court : 10 caractères minimum.',
+        password_same: 'Le nouveau mot de passe est identique à l’ancien.',
         locked: 'Trop d’essais ratés. La connexion depuis cet appareil est bloquée un moment, réessayez plus tard.',
         bad_origin: 'Requête refusée.',
         slug_taken: 'Cette adresse (slug) est déjà utilisée.',
@@ -391,7 +400,7 @@
       countdownOn: 'Afficher le compte à rebours « L’offre se termine dans… » (24 h)',
       offerLeftAll: 'Pièces restantes dans l’offre (tous les produits)', offerLeftAllHint: 'ex. 7. Laissez vide pour masquer la phrase. Modifiable produit par produit.',
       currencyHint: 'Le client paie toujours en dirhams à la livraison : les prix convertis sont indicatifs, avec des taux mis à jour toutes les 12 heures. Commandes et administration restent en dirhams.',
-      weakPassword: 'Le mot de passe admin est court. Utilisez au moins 12 caractères (npx wrangler secret put ADMIN_PASSWORD).',
+      weakPassword: 'Le mot de passe admin est court. Changez-le dans Réglages → Mot de passe admin.',
       social: 'Réseaux sociaux',
       socialHint: 'Collez le lien de la page ou juste le nom du compte (ex. @bonluxe). Les icônes s’affichent en bas de la boutique.',
       pixels: 'Pixels publicitaires',
@@ -426,6 +435,11 @@
       homePage: 'Accueil', homeHint: 'Laissez vide pour garder le texte par défaut.',
       heroTitle: 'Titre', heroText: 'Sous-titre',
       saveSettings: 'Enregistrer les réglages', settingsSaved: 'Réglages enregistrés',
+      pwTitle: 'Mot de passe admin', pwHint: 'Changez le mot de passe qui ouvre cette administration. Il est enregistré chiffré, et les autres appareils sont déconnectés.',
+      pwCurrent: 'Mot de passe actuel', pwNew: 'Nouveau mot de passe (10 caractères minimum)', pwConfirm: 'Retapez le nouveau mot de passe',
+      pwSave: 'Changer le mot de passe', pwSaved: 'Mot de passe changé. Utilisez-le à la prochaine connexion.', pwMismatch: 'Les deux nouveaux mots de passe ne sont pas identiques.',
+      pwShow: 'Afficher', pwForgot: 'Mot de passe oublié ? Dans Cloudflare : Workers → bonluxe → Settings → Variables and Secrets, changez ADMIN_PASSWORD : ce mot de passe-là fonctionnera à nouveau.',
+      pwCustom: '✓ Mot de passe personnalisé actif.',
       testSent: (to) => `E-mail de test envoyé à ${to}`,
       fr: 'Français', ar: 'العربية', en: 'English',
     },
@@ -453,6 +467,8 @@
       signIn: 'Sign in',
       errors: {
         wrong_password: 'Wrong password.',
+        password_short: 'The new password is too short: at least 10 characters.',
+        password_same: 'The new password is the same as the old one.',
         locked: 'Too many failed attempts. Sign-in from this device is blocked for a while, try again later.',
         bad_origin: 'Request refused.',
         slug_taken: 'This address (slug) is already used.',
@@ -603,7 +619,7 @@
       countdownOn: 'Show the countdown “The offer ends in…” (24 h)',
       offerLeftAll: 'Pieces left in the offer (all products)', offerLeftAllHint: 'e.g. 7. Leave empty to hide the line. Can be changed for each product.',
       currencyHint: 'The customer always pays in dirhams on delivery: converted prices are a guide, with rates updated every 12 hours. Orders and the admin stay in dirhams.',
-      weakPassword: 'The admin password is short. Use at least 12 characters (npx wrangler secret put ADMIN_PASSWORD).',
+      weakPassword: 'The admin password is short. Change it in Settings → Admin password.',
       social: 'Social networks',
       socialHint: 'Paste the page link or just the account name (e.g. @bonluxe). The icons show at the bottom of the store.',
       pixels: 'Ad pixels',
@@ -638,6 +654,11 @@
       homePage: 'Home page', homeHint: 'Leave empty to keep the default text.',
       heroTitle: 'Title', heroText: 'Subtitle',
       saveSettings: 'Save settings', settingsSaved: 'Settings saved',
+      pwTitle: 'Admin password', pwHint: 'Change the password that opens this admin. It is stored encrypted, and other devices are signed out.',
+      pwCurrent: 'Current password', pwNew: 'New password (at least 10 characters)', pwConfirm: 'Type the new password again',
+      pwSave: 'Change password', pwSaved: 'Password changed. Use it next time you sign in.', pwMismatch: 'The two new passwords do not match.',
+      pwShow: 'Show', pwForgot: 'Forgot it? In Cloudflare: Workers → bonluxe → Settings → Variables and Secrets, change ADMIN_PASSWORD: that password will work again.',
+      pwCustom: '✓ Custom password in use.',
       testSent: (to) => `Test email sent to ${to}`,
       fr: 'French', ar: 'Arabic', en: 'English',
     },
@@ -689,6 +710,7 @@
 
   // Line icons, 24×24, stroke = currentColor.
   const ICONS = {
+    lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>',
     dashboard: '<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
     orders: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
     products: '<path d="m21 8-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',
@@ -891,6 +913,7 @@
       state.emails = me.emails;
       state.ai = me.ai;
       state.turnstile = me.turnstile;
+      state.customPassword = me.custom_password;
       state.settings = (await api('/settings')).settings;
       state.categories = (await api('/categories')).categories;
       route();
@@ -2161,9 +2184,23 @@
     const s = state.settings;
     const field = (k, label, attrs = '') => `<label>${label}<input name="${k}" value="${esc(s[k] ?? '')}" ${attrs}></label>`;
     const steps = `<ol class="howto">${L.steps.map((x) => `<li>${x}</li>`).join('')}</ol>`;
+    const pw = (name, label, auto) => `<label>${label}<input name="${name}" type="password" autocomplete="${auto}" dir="ltr" required maxlength="200"${name === 'current' ? '' : ' minlength="10"'}></label>`;
     shell(
       L.nav.settings,
-      `<form class="form" id="sform">
+      `<form class="form card" id="pwform" autocomplete="on">
+        <div class="card-head"><h2>${icon('lock', 20)} ${L.pwTitle}</h2>${state.customPassword ? `<span class="chip chip-ok">${L.pwCustom}</span>` : ''}</div>
+        <p class="muted small">${L.pwHint}</p>
+        <input type="text" name="username" value="admin" autocomplete="username" hidden>
+        <div class="cols">
+          ${pw('current', L.pwCurrent, 'current-password')}
+          ${pw('next', L.pwNew, 'new-password')}
+          ${pw('again', L.pwConfirm, 'new-password')}
+        </div>
+        <label class="switch"><input type="checkbox" data-pw-show><span></span> ${L.pwShow}</label>
+        <div class="actions"><button class="btn">${L.pwSave}</button></div>
+        <p class="muted small">${L.pwForgot}</p>
+      </form>
+      <form class="form" id="sform">
       <div class="card"><h2>${L.store}</h2><div class="cols">
         ${field('store_name', L.storeName, 'required')}
         ${field('whatsapp', L.whatsapp, 'inputmode="tel" dir="ltr"')}
@@ -2226,6 +2263,29 @@
       <div class="sticky-actions"><button class="btn">${L.saveSettings}</button></div>
     </form>`,
     );
+    const pf = document.getElementById('pwform');
+    pf.querySelector('[data-pw-show]').addEventListener('change', (e) => {
+      pf.querySelectorAll('input[type="password"], input[data-was-pw]').forEach((i) => {
+        i.dataset.wasPw = '1';
+        i.type = e.target.checked ? 'text' : 'password';
+      });
+    });
+    pf.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { current, next, again } = Object.fromEntries(new FormData(pf));
+      if (next !== again) return toast(L.pwMismatch, true);
+      const btn = pf.querySelector('button.btn');
+      btn.disabled = true;
+      try {
+        await api('/password', { method: 'POST', body: { current, next } });
+        state.customPassword = true;
+        toast(L.pwSaved);
+        settings();
+      } catch (err) {
+        toast(err.message, true);
+        btn.disabled = false;
+      }
+    });
     const f = document.getElementById('sform');
     const save = async () => {
       const data = Object.fromEntries(new FormData(f));

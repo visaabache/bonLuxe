@@ -1,5 +1,6 @@
-// Admin API (/api/admin/*), used by public/admin/. Protected by the ADMIN_PASSWORD secret:
-// logging in sets a signed, HttpOnly session cookie that lasts 7 days.
+// Admin API (/api/admin/*), used by public/admin/. Protected by a password: the ADMIN_PASSWORD secret, or the one
+// the seller chose on the Réglages page (kept as a salted PBKDF2 hash in admin_auth). Logging in sets a signed,
+// HttpOnly session cookie that lasts 7 days; changing the password signs every other device out.
 
 import { sanitizeRich, isRich } from './rich.js';
 import { writeDescription } from './ai.js';
@@ -42,6 +43,50 @@ async function validSession(cookieValue, secret) {
   }
 }
 
+// A password changed from the admin is kept as PBKDF2-SHA256 with a random salt (100,000 rounds, the most
+// Workers allow), stored as "pbkdf2$<rounds>$<salt>$<hash>".
+const PBKDF2_ROUNDS = 100000;
+export const PASSWORD_MIN = 10;
+
+async function pbkdf2(password, salt, rounds) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: rounds }, key, 256));
+}
+
+export async function hashPassword(password) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  return ['pbkdf2', PBKDF2_ROUNDS, b64(salt), b64(await pbkdf2(password, salt, PBKDF2_ROUNDS))].join('$');
+}
+
+export async function checkHash(password, stored) {
+  const [kind, rounds, salt, hash] = String(stored || '').split('$');
+  if (kind !== 'pbkdf2' || !salt || !hash || !(Number(rounds) > 0) || Number(rounds) > PBKDF2_ROUNDS) return false;
+  const got = await pbkdf2(password, unb64(salt), Number(rounds));
+  const want = unb64(hash);
+  if (got.length !== want.length) return false;
+  let diff = 0;
+  for (let i = 0; i < got.length; i++) diff |= got[i] ^ want[i];
+  return diff === 0;
+}
+
+// Fingerprint of the ADMIN_PASSWORD secret: a password chosen in the admin only counts while the secret is unchanged,
+// so setting a new secret in Cloudflare is always a way back in.
+export async function secretFingerprint(secret) {
+  return b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`admin-env:${secret}`)));
+}
+
+async function chosenHash(db, envSecret) {
+  let row = null;
+  try {
+    row = await db.prepare('SELECT hash, env_fp FROM admin_auth WHERE id = 1').first();
+  } catch {
+    row = null; // table not created yet (migration not applied): the secret alone protects the admin
+  }
+  return row && row.env_fp === (await secretFingerprint(envSecret)) ? row.hash : '';
+}
+
+const passwordOk = (password, envSecret, hash) => (hash ? checkHash(password, hash) : samePassword(password, envSecret));
+
 async function samePassword(a, b) {
   // Compare digests so the comparison takes the same time whatever the input.
   const enc = new TextEncoder();
@@ -72,8 +117,11 @@ const int = (v, fallback = null) => (v === '' || v == null || Number.isNaN(Numbe
 export async function handleAdmin(request, env, url, ctx) {
   const path = url.pathname.slice('/api/admin'.length);
   const method = request.method;
-  const secret = env.ADMIN_PASSWORD;
-  if (!secret) return json({ error: 'ADMIN_PASSWORD is not set. Run: npx wrangler secret put ADMIN_PASSWORD' }, 503);
+  const envSecret = env.ADMIN_PASSWORD;
+  if (!envSecret) return json({ error: 'ADMIN_PASSWORD is not set. Run: npx wrangler secret put ADMIN_PASSWORD' }, 503);
+  // Sessions are signed with the secret plus the chosen password's hash, so changing the password ends every other session.
+  const hash = await chosenHash(env.DB, envSecret);
+  const secret = hash ? `${envSecret}:${hash}` : envSecret;
 
   if (method !== 'GET' && !sameOrigin(request, url)) return json({ error: 'bad_origin' }, 403);
 
@@ -83,7 +131,7 @@ export async function handleAdmin(request, env, url, ctx) {
     return json({ turnstile: env.TURNSTILE_SECRET ? turnstileKey(settings) : '' });
   }
   if (path === '/login' && method === 'POST') {
-    const bucket = `login:${await visitorId(request, secret)}`;
+    const bucket = `login:${await visitorId(request, envSecret)}`;
     for (const [max, seconds] of LOGIN_LIMITS) {
       if ((await recentHits(env.DB, bucket, seconds)) >= max) return json({ error: 'locked', minutes: Math.ceil(seconds / 60) }, 429);
     }
@@ -92,7 +140,7 @@ export async function handleAdmin(request, env, url, ctx) {
       await addHit(env.DB, bucket);
       return json({ error: 'bot' }, 403);
     }
-    if (!(await samePassword(String(b.password || '').slice(0, 200), secret))) {
+    if (!(await passwordOk(String(b.password || '').slice(0, 200), envSecret, hash))) {
       await addHit(env.DB, bucket);
       await new Promise((r) => setTimeout(r, 800));
       return json({ error: 'wrong_password' }, 401);
@@ -113,7 +161,34 @@ export async function handleAdmin(request, env, url, ctx) {
   const db = env.DB;
   let m;
 
-  if (path === '/me') return json({ ok: true, images: true, r2: Boolean(env.IMAGES), emails: Boolean(env.BREVO_API_KEY), ai: Boolean(env.ANTHROPIC_API_KEY), turnstile: Boolean(env.TURNSTILE_SECRET), weak_password: secret.length < 12 });
+  if (path === '/me') return json({ ok: true, images: true, r2: Boolean(env.IMAGES), emails: Boolean(env.BREVO_API_KEY), ai: Boolean(env.ANTHROPIC_API_KEY), turnstile: Boolean(env.TURNSTILE_SECRET), weak_password: !hash && envSecret.length < 12, custom_password: Boolean(hash) });
+
+  // Change the admin password from Réglages. The current password is checked like a sign-in (wrong ones count
+  // towards the same lockout); the new one is stored hashed, and this device gets a fresh session.
+  if (path === '/password' && method === 'POST') {
+    const bucket = `login:${await visitorId(request, envSecret)}`;
+    for (const [max, seconds] of LOGIN_LIMITS) {
+      if ((await recentHits(db, bucket, seconds)) >= max) return json({ error: 'locked', minutes: Math.ceil(seconds / 60) }, 429);
+    }
+    const b = await body(request);
+    const current = String(b?.current || '').slice(0, 200);
+    const next = String(b?.next || '');
+    if (!(await passwordOk(current, envSecret, hash))) {
+      await addHit(db, bucket);
+      await new Promise((r) => setTimeout(r, 800));
+      // 403, not 401: the session is fine, only the typed password is wrong (401 would send the admin to the login page).
+      return json({ error: 'wrong_password' }, 403);
+    }
+    if (next.length < PASSWORD_MIN || next.length > 200) return json({ error: 'password_short' }, 400);
+    if (next === current) return json({ error: 'password_same' }, 400);
+    const newHash = await hashPassword(next);
+    await db
+      .prepare("INSERT INTO admin_auth (id, hash, env_fp, updated_at) VALUES (1, ?, ?, datetime('now')) ON CONFLICT(id) DO UPDATE SET hash = excluded.hash, env_fp = excluded.env_fp, updated_at = excluded.updated_at")
+      .bind(newHash, await secretFingerprint(envSecret))
+      .run();
+    const token = await makeSession(`${envSecret}:${newHash}`);
+    return json({ ok: true }, 200, { 'set-cookie': `${COOKIE}=${token}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_DAYS * 86400}` });
+  }
 
   // AI description writer: the seller reviews the text before saving it.
   if (path === '/ai/describe' && method === 'POST') {

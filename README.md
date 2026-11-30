@@ -112,6 +112,7 @@ Events sent, with amounts in MAD: PageView, ViewContent (product page), AddToCar
 ## Security
 
 - **Admin login:** signed, HttpOnly, SameSite=Strict session cookie (7 days). After 5 wrong passwords in 15 minutes, or 20 in a day, that visitor is locked out. Changing `ADMIN_PASSWORD` logs out every device. The admin warns you if the password is shorter than 12 characters.
+- **Change the admin password from the admin:** Réglages → *Mot de passe admin* (current password, then the new one twice, at least 10 characters). Only a salted PBKDF2 hash is stored (table `admin_auth`, migration 0009); wrong current passwords count towards the sign-in lockout, and every other device is signed out. **Forgot it?** Set a new `ADMIN_PASSWORD` secret in Cloudflare (Workers → bonluxe → Settings → Variables and Secrets): the password chosen in the admin then stops counting and the new secret works.
 - **Fake orders:** at most 3 orders per phone number per hour, and 6 per visitor per hour (15 a day), plus a hidden field that catches bots. Visitors are counted by a salted hash of their IP, never the IP itself.
 - **Cross-site requests:** every write must come from the store's own pages (Origin check), and admin writes must be JSON.
 - **Uploads:** only real JPEG, PNG, WebP, GIF and AVIF files are accepted (the first bytes are checked, not just the name).
