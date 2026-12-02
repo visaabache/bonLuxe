@@ -18,7 +18,7 @@ const SECURITY_HEADERS = {
   'referrer-policy': 'strict-origin-when-cross-origin',
   'x-frame-options': 'DENY',
   'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'strict-transport-security': 'max-age=63072000; includeSubDomains; preload',
   'cross-origin-opener-policy': 'same-origin',
   'content-security-policy':
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests",
@@ -52,6 +52,13 @@ const BAD_AGENT = /(sqlmap|nikto|nuclei|masscan|zgrab|wpscan|acunetix|nessus|ope
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // Never serve anything over plain HTTP: one permanent hop to HTTPS. Cloudflare says how the visitor connected in
+    // cf-visitor / x-forwarded-proto; local development (wrangler dev) sends neither, so it is left alone.
+    const scheme = /"scheme":"(https?)"/.exec(request.headers.get('cf-visitor') || '')?.[1] || request.headers.get('x-forwarded-proto') || '';
+    if (scheme === 'http') {
+      url.protocol = 'https:';
+      return new Response(null, { status: 301, headers: { location: url.href, 'cache-control': 'public, max-age=86400' } });
+    }
     const path = url.pathname;
     const agent = request.headers.get('user-agent') || '';
     if (BAD_AGENT.test(agent)) return new Response('Forbidden', { status: 403 });

@@ -28,3 +28,7 @@ Product photos were picked without visible brand logos.
 | `delivery` | [Unsplash](https://images.unsplash.com/photo-1590874103328-eac38a683ce7) |
 | `kitchen` | [Unsplash](https://images.unsplash.com/photo-1610701596007-11502861dcfa) |
 | `shop-bags` | [Unsplash](https://images.unsplash.com/photo-1441984904996-e0b6ba687e04) |
+
+## Code
+
+- `public/admin/qrcode.js`: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 1.4.4, Copyright (c) 2009 Kazuhiko Arase, MIT licence. Draws the two-step verification QR code in the admin.

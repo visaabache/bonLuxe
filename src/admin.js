@@ -87,6 +87,80 @@ async function chosenHash(db, envSecret) {
 
 const passwordOk = (password, envSecret, hash) => (hash ? checkHash(password, hash) : samePassword(password, envSecret));
 
+// Two-step verification: TOTP (RFC 6238), the 6-digit codes of Google Authenticator, Microsoft Authenticator, Authy…
+// 30-second steps, HMAC-SHA1, one step of clock drift allowed either way, and a code is accepted only once.
+const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+export function base32(bytes) {
+  let bits = 0;
+  let value = 0;
+  let out = '';
+  for (const b of bytes) {
+    value = (value << 8) | b;
+    bits += 8;
+    while (bits >= 5) {
+      out += B32[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) out += B32[(value << (5 - bits)) & 31];
+  return out;
+}
+export function unbase32(text) {
+  const clean = String(text || '').toUpperCase().replace(/[\s=-]/g, '');
+  if (!/^[A-Z2-7]+$/.test(clean)) return null;
+  let bits = 0;
+  let value = 0;
+  const out = [];
+  for (const ch of clean) {
+    value = (value << 5) | B32.indexOf(ch);
+    bits += 5;
+    if (bits >= 8) {
+      out.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  return new Uint8Array(out);
+}
+
+export async function totpCode(secretBytes, step, digits = 6) {
+  const counter = new Uint8Array(8);
+  let s = step;
+  for (let i = 7; i >= 0; i--) {
+    counter[i] = s & 255;
+    s = Math.floor(s / 256);
+  }
+  const key = await crypto.subtle.importKey('raw', secretBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, counter));
+  const o = mac[mac.length - 1] & 15;
+  const n = ((mac[o] & 127) << 24) | (mac[o + 1] << 16) | (mac[o + 2] << 8) | mac[o + 3];
+  return String(n % 10 ** digits).padStart(digits, '0');
+}
+
+// Returns the step the code belongs to, or -1. Codes from a step already used (lastStep) are refused.
+export async function checkTotp(secret, code, lastStep = 0, now = Date.now()) {
+  const bytes = unbase32(secret);
+  const typed = String(code || '').replace(/\s/g, '');
+  if (!bytes || bytes.length < 10 || !/^\d{6}$/.test(typed)) return -1;
+  const step = Math.floor(now / 30000);
+  for (const s of [step, step - 1, step + 1]) {
+    if (s > lastStep && (await totpCode(bytes, s)) === typed) return s;
+  }
+  return -1;
+}
+
+async function activeTwoFactor(db, envSecret) {
+  let row = null;
+  try {
+    row = await db.prepare('SELECT secret, env_fp, last_step FROM admin_2fa WHERE id = 1').first();
+  } catch {
+    row = null; // migration not applied yet
+  }
+  return row && row.env_fp === (await secretFingerprint(envSecret)) ? row : null;
+}
+
+// Sessions are signed with everything that protects the admin, so changing any of it signs other devices out.
+const sessionSecret = (envSecret, hash, tfa) => [envSecret, hash || '', tfa?.secret || ''].join(':');
+
 async function samePassword(a, b) {
   // Compare digests so the comparison takes the same time whatever the input.
   const enc = new TextEncoder();
@@ -120,8 +194,9 @@ export async function handleAdmin(request, env, url, ctx) {
   const envSecret = env.ADMIN_PASSWORD;
   if (!envSecret) return json({ error: 'ADMIN_PASSWORD is not set. Run: npx wrangler secret put ADMIN_PASSWORD' }, 503);
   // Sessions are signed with the secret plus the chosen password's hash, so changing the password ends every other session.
-  const hash = await chosenHash(env.DB, envSecret);
-  const secret = hash ? `${envSecret}:${hash}` : envSecret;
+  const [hash, tfa] = await Promise.all([chosenHash(env.DB, envSecret), activeTwoFactor(env.DB, envSecret)]);
+  const secret = sessionSecret(envSecret, hash, tfa);
+  const sessionCookie = async (s) => `${COOKIE}=${await makeSession(s)}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_DAYS * 86400}`;
 
   if (method !== 'GET' && !sameOrigin(request, url)) return json({ error: 'bad_origin' }, 403);
 
@@ -145,9 +220,19 @@ export async function handleAdmin(request, env, url, ctx) {
       await new Promise((r) => setTimeout(r, 800));
       return json({ error: 'wrong_password' }, 401);
     }
-    const token = await makeSession(secret);
+    if (tfa) {
+      // Two-step verification is on: the password alone is not enough.
+      if (!String(b.code || '').trim()) return json({ error: 'code_required' }, 401);
+      const step = await checkTotp(tfa.secret, b.code, tfa.last_step);
+      if (step < 0) {
+        await addHit(env.DB, bucket);
+        await new Promise((r) => setTimeout(r, 800));
+        return json({ error: 'wrong_code' }, 401);
+      }
+      await env.DB.prepare('UPDATE admin_2fa SET last_step = ? WHERE id = 1').bind(step).run();
+    }
     await env.DB.prepare('DELETE FROM rate_hits WHERE bucket = ?').bind(bucket).run();
-    return json({ ok: true }, 200, { 'set-cookie': `${COOKIE}=${token}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_DAYS * 86400}` });
+    return json({ ok: true }, 200, { 'set-cookie': await sessionCookie(secret) });
   }
   if (path === '/logout' && method === 'POST') {
     return json({ ok: true }, 200, { 'set-cookie': `${COOKIE}=; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0` });
@@ -161,24 +246,72 @@ export async function handleAdmin(request, env, url, ctx) {
   const db = env.DB;
   let m;
 
-  if (path === '/me') return json({ ok: true, images: true, r2: Boolean(env.IMAGES), emails: Boolean(env.BREVO_API_KEY), ai: Boolean(env.ANTHROPIC_API_KEY), turnstile: Boolean(env.TURNSTILE_SECRET), weak_password: !hash && envSecret.length < 12, custom_password: Boolean(hash) });
+  if (path === '/me') return json({ ok: true, images: true, r2: Boolean(env.IMAGES), emails: Boolean(env.BREVO_API_KEY), ai: Boolean(env.ANTHROPIC_API_KEY), turnstile: Boolean(env.TURNSTILE_SECRET), weak_password: !hash && envSecret.length < 12, custom_password: Boolean(hash), two_factor: Boolean(tfa) });
 
-  // Change the admin password from Réglages. The current password is checked like a sign-in (wrong ones count
-  // towards the same lockout); the new one is stored hashed, and this device gets a fresh session.
-  if (path === '/password' && method === 'POST') {
+  // Sensitive changes (password, two-step verification) ask for the current password, and the code when two-step
+  // verification is on. Wrong ones count towards the sign-in lockout. Returns an error response, or null when fine.
+  const guard = async (current, code, needCode) => {
     const bucket = `login:${await visitorId(request, envSecret)}`;
     for (const [max, seconds] of LOGIN_LIMITS) {
       if ((await recentHits(db, bucket, seconds)) >= max) return json({ error: 'locked', minutes: Math.ceil(seconds / 60) }, 429);
     }
+    const fail = async (error) => {
+      await addHit(db, bucket);
+      await new Promise((r) => setTimeout(r, 800));
+      // 403, not 401: the session is fine, only what was typed is wrong (401 would send the admin to the login page).
+      return json({ error }, 403);
+    };
+    if (!(await passwordOk(String(current || '').slice(0, 200), envSecret, hash))) return fail('wrong_password');
+    if (needCode) {
+      const step = await checkTotp(tfa.secret, code, tfa.last_step);
+      if (step < 0) return fail('wrong_code');
+      await db.prepare('UPDATE admin_2fa SET last_step = ? WHERE id = 1').bind(step).run();
+    }
+    return null;
+  };
+
+  // Two-step verification. "start" makes a new key and the otpauth:// link the admin shows as a QR code; nothing is
+  // stored until "enable" proves the app gives the right code.
+  if (path === '/2fa/start' && method === 'POST') {
+    if (tfa) return json({ error: 'two_factor_on' }, 400);
+    const key = base32(crypto.getRandomValues(new Uint8Array(20)));
+    const settings = await getSettings(db);
+    const issuer = String(settings.store_name || 'BonLuxe').replace(/[^\w .-]/g, '').trim() || 'BonLuxe';
+    const label = encodeURIComponent(`${issuer}:admin`);
+    return json({ secret: key, uri: `otpauth://totp/${label}?secret=${key}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30` });
+  }
+  if (path === '/2fa/enable' && method === 'POST') {
+    if (tfa) return json({ error: 'two_factor_on' }, 400);
+    const b = await body(request);
+    const key = String(b?.secret || '').replace(/\s/g, '').toUpperCase();
+    if (!/^[A-Z2-7]{32}$/.test(key)) return json({ error: 'bad_request' }, 400);
+    const refused = await guard(b?.password, '', false);
+    if (refused) return refused;
+    const step = await checkTotp(key, b?.code, 0);
+    if (step < 0) return json({ error: 'wrong_code' }, 403);
+    await db
+      .prepare("INSERT INTO admin_2fa (id, secret, env_fp, last_step, created_at) VALUES (1, ?, ?, ?, datetime('now')) ON CONFLICT(id) DO UPDATE SET secret = excluded.secret, env_fp = excluded.env_fp, last_step = excluded.last_step, created_at = excluded.created_at")
+      .bind(key, await secretFingerprint(envSecret), step)
+      .run();
+    return json({ ok: true }, 200, { 'set-cookie': await sessionCookie(sessionSecret(envSecret, hash, { secret: key })) });
+  }
+  if (path === '/2fa/disable' && method === 'POST') {
+    if (!tfa) return json({ ok: true });
+    const b = await body(request);
+    const refused = await guard(b?.password, b?.code, true);
+    if (refused) return refused;
+    await db.prepare('DELETE FROM admin_2fa WHERE id = 1').run();
+    return json({ ok: true }, 200, { 'set-cookie': await sessionCookie(sessionSecret(envSecret, hash, null)) });
+  }
+
+  // Change the admin password from Réglages. The current password is checked like a sign-in (wrong ones count
+  // towards the same lockout); the new one is stored hashed, and this device gets a fresh session.
+  if (path === '/password' && method === 'POST') {
     const b = await body(request);
     const current = String(b?.current || '').slice(0, 200);
     const next = String(b?.next || '');
-    if (!(await passwordOk(current, envSecret, hash))) {
-      await addHit(db, bucket);
-      await new Promise((r) => setTimeout(r, 800));
-      // 403, not 401: the session is fine, only the typed password is wrong (401 would send the admin to the login page).
-      return json({ error: 'wrong_password' }, 403);
-    }
+    const refused = await guard(current, '', false);
+    if (refused) return refused;
     if (next.length < PASSWORD_MIN || next.length > 200) return json({ error: 'password_short' }, 400);
     if (next === current) return json({ error: 'password_same' }, 400);
     const newHash = await hashPassword(next);
@@ -186,8 +319,7 @@ export async function handleAdmin(request, env, url, ctx) {
       .prepare("INSERT INTO admin_auth (id, hash, env_fp, updated_at) VALUES (1, ?, ?, datetime('now')) ON CONFLICT(id) DO UPDATE SET hash = excluded.hash, env_fp = excluded.env_fp, updated_at = excluded.updated_at")
       .bind(newHash, await secretFingerprint(envSecret))
       .run();
-    const token = await makeSession(`${envSecret}:${newHash}`);
-    return json({ ok: true }, 200, { 'set-cookie': `${COOKIE}=${token}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_DAYS * 86400}` });
+    return json({ ok: true }, 200, { 'set-cookie': await sessionCookie(sessionSecret(envSecret, newHash, tfa)) });
   }
 
   // AI description writer: the seller reviews the text before saving it.

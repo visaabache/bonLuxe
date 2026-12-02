@@ -31,6 +31,9 @@
         wrong_password: 'كلمة السر غير صحيحة.',
         password_short: 'كلمة السر الجديدة قصيرة: 10 أحرف على الأقل.',
         password_same: 'كلمة السر الجديدة هي نفس القديمة.',
+        code_required: 'أدخل رمز تطبيق المصادقة.',
+        wrong_code: 'الرمز غير صحيح أو انتهت صلاحيته. أدخل الرمز الحالي من التطبيق.',
+        two_factor_on: 'التحقق بخطوتين مفعّل مسبقًا.',
         locked: 'محاولات كثيرة خاطئة. تم إيقاف الدخول من هذا الجهاز مؤقتًا، حاول لاحقًا.',
         bad_origin: 'طلب مرفوض.',
         slug_taken: 'هذا الرابط (slug) مستعمل من قبل.',
@@ -221,6 +224,13 @@
       pwSave: 'تغيير كلمة السر', pwSaved: 'تم تغيير كلمة السر. استعملها في المرة القادمة.', pwMismatch: 'كلمتا السر الجديدتان غير متطابقتين.',
       pwShow: 'إظهار', pwForgot: 'نسيت كلمة السر؟ في Cloudflare: Workers ← bonluxe ← Settings ← Variables and Secrets، غيّر ADMIN_PASSWORD، وستعمل كلمة السر تلك من جديد.',
       pwCustom: '✓ كلمة سر خاصة مفعّلة.',
+      tfaTitle: 'التحقق بخطوتين', tfaHint: 'بعد كلمة السر، يطلب الدخول رمزًا من 6 أرقام من تطبيق في هاتفك (Google Authenticator أو Microsoft Authenticator أو Authy). حتى لو سُرقت كلمة السر، لا يمكن الدخول بدون هاتفك.',
+      tfaOn: '✓ مفعّل', tfaOffChip: 'غير مفعّل', tfaStart: 'تفعيل التحقق بخطوتين',
+      tfaScan: '1. افتح تطبيق المصادقة في هاتفك وامسح هذا الرمز (أو أدخل المفتاح يدويًا).', tfaKey: 'المفتاح', tfaStep2: '2. أدخل الرمز الذي يظهر في التطبيق وكلمة السر الحالية للتأكيد.',
+      tfaCode: 'رمز التطبيق (6 أرقام)', tfaConfirm: 'تأكيد وتفعيل', tfaCancel: 'إلغاء',
+      tfaDone: 'تم تفعيل التحقق بخطوتين. سيُطلب الرمز في كل دخول جديد.', tfaOffTitle: 'إيقاف التحقق بخطوتين', tfaOff: 'إيقاف', tfaOffDone: 'تم إيقاف التحقق بخطوتين.',
+      tfaAsk: 'كلمة السر صحيحة. أدخل الآن الرمز الذي يظهر في تطبيق المصادقة.',
+      tfaLost: 'فقدت هاتفك؟ في Cloudflare: Workers ← bonluxe ← Settings ← Variables and Secrets، غيّر ADMIN_PASSWORD: يتوقف التحقق بخطوتين وتدخل بكلمة السر الجديدة تلك.',
       testSent: (to) => `أُرسلت الرسالة التجريبية إلى ${to}`,
       fr: 'الفرنسية', ar: 'العربية', en: 'الإنجليزية',
     },
@@ -250,6 +260,9 @@
         wrong_password: 'Mot de passe incorrect.',
         password_short: 'Le nouveau mot de passe est trop court : 10 caractères minimum.',
         password_same: 'Le nouveau mot de passe est identique à l’ancien.',
+        code_required: 'Entrez le code de votre application d’authentification.',
+        wrong_code: 'Code incorrect ou expiré. Entrez le code affiché en ce moment par l’application.',
+        two_factor_on: 'La vérification en deux étapes est déjà activée.',
         locked: 'Trop d’essais ratés. La connexion depuis cet appareil est bloquée un moment, réessayez plus tard.',
         bad_origin: 'Requête refusée.',
         slug_taken: 'Cette adresse (slug) est déjà utilisée.',
@@ -440,6 +453,13 @@
       pwSave: 'Changer le mot de passe', pwSaved: 'Mot de passe changé. Utilisez-le à la prochaine connexion.', pwMismatch: 'Les deux nouveaux mots de passe ne sont pas identiques.',
       pwShow: 'Afficher', pwForgot: 'Mot de passe oublié ? Dans Cloudflare : Workers → bonluxe → Settings → Variables and Secrets, changez ADMIN_PASSWORD : ce mot de passe-là fonctionnera à nouveau.',
       pwCustom: '✓ Mot de passe personnalisé actif.',
+      tfaTitle: 'Vérification en deux étapes', tfaHint: 'Après le mot de passe, la connexion demande un code à 6 chiffres d’une application sur votre téléphone (Google Authenticator, Microsoft Authenticator ou Authy). Même avec votre mot de passe, personne n’entre sans votre téléphone.',
+      tfaOn: '✓ Activée', tfaOffChip: 'Désactivée', tfaStart: 'Activer la vérification en deux étapes',
+      tfaScan: '1. Ouvrez votre application d’authentification et scannez ce code (ou saisissez la clé à la main).', tfaKey: 'Clé', tfaStep2: '2. Entrez le code affiché par l’application et votre mot de passe actuel pour confirmer.',
+      tfaCode: 'Code de l’application (6 chiffres)', tfaConfirm: 'Confirmer et activer', tfaCancel: 'Annuler',
+      tfaDone: 'Vérification en deux étapes activée. Le code sera demandé à chaque nouvelle connexion.', tfaOffTitle: 'Désactiver la vérification en deux étapes', tfaOff: 'Désactiver', tfaOffDone: 'Vérification en deux étapes désactivée.',
+      tfaAsk: 'Mot de passe correct. Entrez maintenant le code affiché par votre application d’authentification.',
+      tfaLost: 'Téléphone perdu ? Dans Cloudflare : Workers → bonluxe → Settings → Variables and Secrets, changez ADMIN_PASSWORD : la vérification en deux étapes s’arrête et ce nouveau mot de passe ouvre l’admin.',
       testSent: (to) => `E-mail de test envoyé à ${to}`,
       fr: 'Français', ar: 'العربية', en: 'English',
     },
@@ -469,6 +489,9 @@
         wrong_password: 'Wrong password.',
         password_short: 'The new password is too short: at least 10 characters.',
         password_same: 'The new password is the same as the old one.',
+        code_required: 'Enter the code from your authenticator app.',
+        wrong_code: 'Wrong or expired code. Enter the code the app shows right now.',
+        two_factor_on: 'Two-step verification is already on.',
         locked: 'Too many failed attempts. Sign-in from this device is blocked for a while, try again later.',
         bad_origin: 'Request refused.',
         slug_taken: 'This address (slug) is already used.',
@@ -659,6 +682,13 @@
       pwSave: 'Change password', pwSaved: 'Password changed. Use it next time you sign in.', pwMismatch: 'The two new passwords do not match.',
       pwShow: 'Show', pwForgot: 'Forgot it? In Cloudflare: Workers → bonluxe → Settings → Variables and Secrets, change ADMIN_PASSWORD: that password will work again.',
       pwCustom: '✓ Custom password in use.',
+      tfaTitle: 'Two-step verification', tfaHint: 'After the password, signing in asks for a 6-digit code from an app on your phone (Google Authenticator, Microsoft Authenticator or Authy). Even with your password, nobody gets in without your phone.',
+      tfaOn: '✓ On', tfaOffChip: 'Off', tfaStart: 'Turn on two-step verification',
+      tfaScan: '1. Open your authenticator app and scan this code (or type the key by hand).', tfaKey: 'Key', tfaStep2: '2. Enter the code the app shows and your current password to confirm.',
+      tfaCode: 'App code (6 digits)', tfaConfirm: 'Confirm and turn on', tfaCancel: 'Cancel',
+      tfaDone: 'Two-step verification is on. The code is asked at every new sign-in.', tfaOffTitle: 'Turn off two-step verification', tfaOff: 'Turn off', tfaOffDone: 'Two-step verification is off.',
+      tfaAsk: 'Password correct. Now enter the code your authenticator app shows.',
+      tfaLost: 'Lost your phone? In Cloudflare: Workers → bonluxe → Settings → Variables and Secrets, change ADMIN_PASSWORD: two-step verification stops and that new password opens the admin.',
       testSent: (to) => `Test email sent to ${to}`,
       fr: 'French', ar: 'Arabic', en: 'English',
     },
@@ -761,7 +791,9 @@
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       const msg = L.errors[data.error] || data.error || `${L.errors.generic} ${res.status}`;
-      throw new Error(data.error === 'email_failed' && data.detail ? `${msg} ${data.detail}` : msg);
+      const err = new Error(data.error === 'email_failed' && data.detail ? `${msg} ${data.detail}` : msg);
+      err.code = data.error;
+      throw err;
     }
     return data;
   }
@@ -823,6 +855,7 @@
       <h1>${L.sellerSpace}</h1>
       <p class="muted">${L.loginHint}</p>
       <label>${L.password}<input type="password" name="password" autocomplete="current-password" required autofocus dir="ltr"></label>
+      <label class="code-field" hidden>${L.tfaCode}<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" dir="ltr" placeholder="123 456"></label>
       <div class="ts-box"></div>
       <button class="btn btn-lg login-go"><span>${L.signIn}</span></button>
       <p class="error" hidden></p>
@@ -847,20 +880,35 @@
       btn.disabled = true;
       p.hidden = true;
       f.classList.add('busy');
+      const codeField = f.querySelector('.code-field');
       try {
-        await api('/login', { method: 'POST', body: { password: f.password.value, cf_token: await loginToken(f) } });
+        await api('/login', { method: 'POST', body: { password: f.password.value, code: codeField.hidden ? '' : f.code.value, cf_token: await loginToken(f) } });
         f.classList.remove('busy');
         f.classList.add('ok');
         if (!calm) await new Promise((r) => setTimeout(r, 520));
         start();
       } catch (err) {
+        if (err.code === 'code_required') {
+          // Right password, two-step verification on: ask for the app's code.
+          f.classList.remove('busy');
+          codeField.hidden = false;
+          f.code.required = true;
+          p.textContent = L.tfaAsk;
+          p.hidden = false;
+          p.classList.add('info');
+          btn.disabled = false;
+          f.code.focus();
+          return;
+        }
+        p.classList.remove('info');
         f.classList.remove('busy', 'shake');
         void f.offsetWidth; // restart the shake each time
         f.classList.add('shake');
         p.textContent = err.message;
         p.hidden = false;
         btn.disabled = false;
-        f.password.select();
+        if (err.code === 'wrong_code') f.code.select();
+        else f.password.select();
       }
     });
   }
@@ -914,6 +962,7 @@
       state.ai = me.ai;
       state.turnstile = me.turnstile;
       state.customPassword = me.custom_password;
+      state.twoFactor = me.two_factor;
       state.settings = (await api('/settings')).settings;
       state.categories = (await api('/categories')).categories;
       route();
@@ -2200,6 +2249,30 @@
         <div class="actions"><button class="btn">${L.pwSave}</button></div>
         <p class="muted small">${L.pwForgot}</p>
       </form>
+      <div class="card" id="tfa">
+        <div class="card-head"><h2>${icon('lock', 20)} ${L.tfaTitle}</h2><span class="chip ${state.twoFactor ? 'chip-ok' : 'chip-warn'}">${state.twoFactor ? L.tfaOn : L.tfaOffChip}</span></div>
+        <p class="muted small">${L.tfaHint}</p>
+        ${
+          state.twoFactor
+            ? `<form class="form" id="tfa-off"><h3 class="small">${L.tfaOffTitle}</h3><div class="cols">
+                ${pw('password', L.pwCurrent, 'current-password').replace(' minlength="10"', '')}
+                <label>${L.tfaCode}<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" dir="ltr" required></label>
+              </div><div class="actions"><button class="btn danger">${L.tfaOff}</button></div></form>`
+            : `<div class="actions" data-tfa-intro><button type="button" class="btn" data-tfa-start>${icon('lock', 18)}<span>${L.tfaStart}</span></button></div>
+              <form class="form" id="tfa-on" hidden>
+                <p class="small">${L.tfaScan}</p>
+                <div class="tfa-qr" data-tfa-qr></div>
+                <p class="small">${L.tfaKey}: <code class="tfa-key" data-tfa-key dir="ltr"></code></p>
+                <p class="small">${L.tfaStep2}</p>
+                <div class="cols">
+                  <label>${L.tfaCode}<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" dir="ltr" required></label>
+                  <label>${L.pwCurrent}<input name="password" type="password" autocomplete="current-password" dir="ltr" required maxlength="200"></label>
+                </div>
+                <div class="actions"><button class="btn">${L.tfaConfirm}</button><button type="button" class="btn ghost" data-tfa-cancel>${L.tfaCancel}</button></div>
+              </form>`
+        }
+        <p class="muted small">${L.tfaLost}</p>
+      </div>
       <form class="form" id="sform">
       <div class="card"><h2>${L.store}</h2><div class="cols">
         ${field('store_name', L.storeName, 'required')}
@@ -2280,6 +2353,59 @@
         await api('/password', { method: 'POST', body: { current, next } });
         state.customPassword = true;
         toast(L.pwSaved);
+        settings();
+      } catch (err) {
+        toast(err.message, true);
+        btn.disabled = false;
+      }
+    });
+    // Two-step verification: switch on (QR code, then a code from the app) or off (password + code).
+    const tfaOn = document.getElementById('tfa-on');
+    let tfaSecret = '';
+    document.querySelector('[data-tfa-start]')?.addEventListener('click', async (e) => {
+      e.currentTarget.disabled = true;
+      try {
+        const r = await api('/2fa/start', { method: 'POST', body: {} });
+        tfaSecret = r.secret;
+        const qr = window.qrcode ? window.qrcode(0, 'M') : null;
+        if (qr) {
+          qr.addData(r.uri);
+          qr.make();
+          tfaOn.querySelector('[data-tfa-qr]').innerHTML = qr.createSvgTag(5, 3);
+        }
+        tfaOn.querySelector('[data-tfa-key]').textContent = r.secret.match(/.{1,4}/g).join(' ');
+        tfaOn.hidden = false;
+        document.querySelector('[data-tfa-intro]').hidden = true;
+        tfaOn.code.focus();
+      } catch (err) {
+        toast(err.message, true);
+        e.currentTarget.disabled = false;
+      }
+    });
+    document.querySelector('[data-tfa-cancel]')?.addEventListener('click', () => settings());
+    tfaOn?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = tfaOn.querySelector('button.btn');
+      btn.disabled = true;
+      try {
+        await api('/2fa/enable', { method: 'POST', body: { secret: tfaSecret, code: tfaOn.code.value, password: tfaOn.password.value } });
+        state.twoFactor = true;
+        toast(L.tfaDone);
+        settings();
+      } catch (err) {
+        toast(err.message, true);
+        btn.disabled = false;
+      }
+    });
+    const tfaOff = document.getElementById('tfa-off');
+    tfaOff?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = tfaOff.querySelector('button.btn');
+      btn.disabled = true;
+      try {
+        await api('/2fa/disable', { method: 'POST', body: { password: tfaOff.password.value, code: tfaOff.code.value } });
+        state.twoFactor = false;
+        toast(L.tfaOffDone);
         settings();
       } catch (err) {
         toast(err.message, true);

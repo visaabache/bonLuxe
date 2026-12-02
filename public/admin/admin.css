@@ -517,3 +517,10 @@ details summary { cursor: pointer; }
 /* Turnstile check (empty for most visitors) */
 .ts-box:empty { display: none; }
 .ok-text { color: var(--mint); font-weight: 700; }
+
+/* Two-step verification */
+.tfa-qr { width: 200px; max-width: 100%; padding: 10px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.tfa-qr svg { display: block; width: 100%; height: auto; }
+.tfa-key { font-size: 0.95em; letter-spacing: 0.08em; word-break: break-all; }
+.login .error.info { color: #1d6b3a; font-weight: 600; }
+.login .code-field input { letter-spacing: 0.3em; font-size: 1.2rem; text-align: center; }
